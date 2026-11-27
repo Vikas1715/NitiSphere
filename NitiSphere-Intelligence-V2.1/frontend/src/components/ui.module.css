@@ -1,0 +1,8 @@
+.empty { text-align: center; padding: 2.5rem 1rem; background: #fff; border: 2px dashed var(--line-strong); border-radius: 12px; }
+.dots { display: inline-flex; gap: 4px; }
+.dot { width: 14px; height: 14px; border-radius: 3px; background: #d9d9d9; border: 1px solid #b5b5b5; }
+.done { background: #ffc107; border-color: #14171c; }
+.appr { background: #2e7d32; border-color: #1b5e20; }
+.run { background: #1a1a1a; animation: pulse 1s infinite; }
+.fail { background: #e53935; border-color: #8e1b12; }
+@keyframes pulse { 50% { opacity: 0.4; } }

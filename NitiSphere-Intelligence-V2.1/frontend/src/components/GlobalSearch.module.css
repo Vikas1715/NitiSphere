@@ -1,0 +1,9 @@
+.wrap { position: relative; flex: 1; max-width: 520px; }
+.wrap input[type="search"] { margin: 0; padding-left: 2.2rem; background: var(--bg); border-color: transparent; }
+.wrap input[type="search"]:focus { background: #fff; }
+.icon { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.panel { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); z-index: 1200; max-height: 60vh; overflow-y: auto; }
+.hit { display: flex; gap: 0.7rem; align-items: center; width: 100%; text-align: left; padding: 0.6rem 0.9rem; background: none; border: none; cursor: pointer; font: inherit; border-bottom: 1px solid var(--line); }
+.act { background: var(--brand-soft); }
+.t { display: flex; flex-direction: column; min-width: 0; }
+.t > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

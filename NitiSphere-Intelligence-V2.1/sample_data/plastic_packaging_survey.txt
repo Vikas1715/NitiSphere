@@ -1,0 +1,18 @@
+FICTIONAL SAMPLE DOCUMENT - for software demonstration only. Figures are invented.
+
+Municipal Packaging Waste Survey (sample)
+
+1. Problem
+Plastic packaging waste in urban areas rose by 42 percent between 2019 and 2023 in the sample cities. Municipal bodies, packaged-goods producers, retailers and informal waste pickers are the main affected groups. Collection coverage in the sample cities is 61 percent.
+
+2. Objectives
+A proposed target is a 30 percent reduction in single-use plastic packaging by 2028 and a recycling rate of 50 percent for collected packaging.
+
+3. Options considered
+Options include the status quo, an extended producer responsibility obligation, a packaging levy, and a voluntary industry code. Compliance costs for small producers are estimated at 5 percent of turnover in the sample.
+
+4. Monitoring
+Quarterly municipal collection data and annual producer reports could be used as data sources.
+
+5. Evaluation and lessons
+A before-and-after comparison across pilot and non-pilot cities is suggested. A 2021 pilot reported weak enforcement as the main implementation challenge.

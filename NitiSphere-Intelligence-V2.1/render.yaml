@@ -1,0 +1,41 @@
+# Render Blueprint for the FastAPI backend (Frontend -> Vercel, DB/Auth/Storage -> Supabase).
+# Secrets marked `sync: false` are asked for in the Render dashboard on first deploy; they are never stored in git.
+services:
+  - type: web
+    name: nitisphere-backend
+    runtime: python
+    plan: free                 # free instances sleep after ~15 min idle (cold start ~30-60 s); use "starter" for always-on
+    region: frankfurt          # pick the region closest to your Supabase project
+    rootDir: backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    # Migrations run before the server starts (preDeployCommand is paid-only). Alembic is idempotent and fails the deploy
+    # loudly if the database is unreachable. ONE worker process only: the job worker thread and rate limiter live in-process.
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips='*' --timeout-keep-alive 30
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - { key: PYTHON_VERSION, value: 3.12.7 }
+      - { key: ENVIRONMENT, value: production }
+      - { key: LOG_LEVEL, value: INFO }
+      - { key: AUTH_MODE, value: supabase }
+      - { key: STORAGE_BACKEND, value: supabase }
+      - { key: SUPABASE_STORAGE_BUCKET, value: ria-files }
+      - { key: AI_MOCK_MODE, value: "false" }
+      - { key: PRIMARY_PROVIDER, value: gemini }
+      - { key: FALLBACK_PROVIDER, value: openrouter }
+      - { key: EMBEDDED_WORKER, value: "true" }
+      # --- secrets / per-deployment values: enter in the dashboard ---
+      - { key: DATABASE_URL, sync: false }              # Supabase SESSION POOLER uri (port 5432), NOT the db.<ref>.supabase.co host
+      - { key: SUPABASE_URL, sync: false }              # https://<ref>.supabase.co
+      - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false } # backend only
+      - { key: SUPABASE_JWT_SECRET, sync: false }       # optional with ES256/JWKS projects; leave blank if unused
+      - { key: FRONTEND_ORIGINS, sync: false }          # https://<your-app>.vercel.app (comma-separate extra domains)
+      - { key: FRONTEND_BASE_URL, sync: false }         # https://<your-app>.vercel.app (links in emails)
+      - { key: ADMIN_EMAILS, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: OPENROUTER_API_KEY, sync: false }
+      - { key: SMTP_HOST, sync: false }
+      - { key: SMTP_PORT, value: "587" }
+      - { key: SMTP_USER, sync: false }
+      - { key: SMTP_PASSWORD, sync: false }
+      - { key: SMTP_FROM, sync: false }
