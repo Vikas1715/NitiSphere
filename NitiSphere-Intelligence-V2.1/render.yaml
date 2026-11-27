@@ -4,8 +4,8 @@ services:
   - type: web
     name: nitisphere-backend
     runtime: python
-    plan: free                 # free instances sleep after ~15 min idle (cold start ~30-60 s); use "starter" for always-on
-    region: frankfurt          # pick the region closest to your Supabase project
+    plan: free # free instances sleep after ~15 min idle (cold start ~30-60 s); use "starter" for always-on
+    region: frankfurt # pick the region closest to your Supabase project
     rootDir: backend
     buildCommand: pip install --upgrade pip && pip install -r requirements.txt
     # Migrations run before the server starts (preDeployCommand is paid-only). Alembic is idempotent and fails the deploy
@@ -25,15 +25,16 @@ services:
       - { key: FALLBACK_PROVIDER, value: openrouter }
       - { key: EMBEDDED_WORKER, value: "true" }
       # --- secrets / per-deployment values: enter in the dashboard ---
-      - { key: DATABASE_URL, sync: false }              # Supabase SESSION POOLER uri (port 5432), NOT the db.<ref>.supabase.co host
-      - { key: SUPABASE_URL, sync: false }              # https://<ref>.supabase.co
+      - { key: DATABASE_URL, sync: false } # Supabase SESSION POOLER uri (port 5432), NOT the db.<ref>.supabase.co host
+      - { key: SUPABASE_URL, sync: false } # https://<ref>.supabase.co
       - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false } # backend only
-      - { key: SUPABASE_JWT_SECRET, sync: false }       # optional with ES256/JWKS projects; leave blank if unused
-      - { key: FRONTEND_ORIGINS, sync: false }          # https://<your-app>.vercel.app (comma-separate extra domains)
-      - { key: FRONTEND_BASE_URL, sync: false }         # https://<your-app>.vercel.app (links in emails)
+      - { key: SUPABASE_JWT_SECRET, sync: false } # optional with ES256/JWKS projects; leave blank if unused
+      - { key: FRONTEND_ORIGINS, sync: false } # https://<your-app>.vercel.app (comma-separate extra domains)
+      - { key: FRONTEND_BASE_URL, sync: false } # https://<your-app>.vercel.app (links in emails)
       - { key: ADMIN_EMAILS, sync: false }
       - { key: GEMINI_API_KEY, sync: false }
       - { key: OPENROUTER_API_KEY, sync: false }
+      - { key: EXTERNAL_USER_AGENT, sync: false } # e.g. NitiSphereIntelligence/2.1 (https://<app>.vercel.app; contact: you@domain)
       - { key: SMTP_HOST, sync: false }
       - { key: SMTP_PORT, value: "587" }
       - { key: SMTP_USER, sync: false }
