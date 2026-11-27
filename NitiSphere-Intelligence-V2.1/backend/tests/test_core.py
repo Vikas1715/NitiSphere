@@ -335,3 +335,24 @@ def test_alembic_migration_creates_all_tables(tmp_path):
     tables = {x[0] for x in sqlite3.connect(db).execute("select name from sqlite_master where type='table'")}
     assert {"profiles", "projects", "project_members", "documents", "document_chunks", "evidence_items", "agent_runs",
             "agent_outputs", "report_versions", "comments", "provider_configs", "usage_records", "audit_logs", "extraction_jobs"} <= tables
+
+
+def test_external_research_partial_failure_and_reason(client, owner, project, monkeypatch):
+    import httpx
+    from app.services import external_research as er
+    pid = project["id"]
+    client.patch(f"/api/projects/{pid}", headers=H(owner), json={"external_research_enabled": True})
+
+    def flaky(q, limit=3):
+        if "bad" in q:
+            req = httpx.Request("GET", "https://en.wikipedia.org/w/api.php")
+            raise httpx.HTTPStatusError("x", request=req, response=httpx.Response(403, request=req))
+        return [{"title": "T", "url": "https://example.org/" + q, "snippet": "s", "org": "o", "date": ""}]
+    monkeypatch.setattr(er, "search", flaky)
+    r = client.post(f"/api/projects/{pid}/external-research", headers=H(owner), json={"queries": ["good", "bad"], "stages": ["rationale"]})
+    assert r.status_code == 200 and "added 1" in r.json()["message"] and "1 search" in r.json()["message"]
+
+
+def test_keywords_and_error_description():
+    from app.services.external_research import keywords
+    assert keywords("Should India ban the single-use plastic carry bags that cause litter?", 4) == "India single-use plastic carry"

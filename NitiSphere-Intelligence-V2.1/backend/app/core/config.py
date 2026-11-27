@@ -74,6 +74,7 @@ class Settings(BaseSettings):
     INTEL_CHARS_PER_CALL: int = 7000
     RETRIEVAL_TOP_K: int = 14
     EXTERNAL_MIN_EVIDENCE_PER_STAGE: int = 2
+    EXTERNAL_USER_AGENT: str = "NitiSphereIntelligence/2.1 (policy research tool; contact: set EXTERNAL_USER_AGENT to your email)"  # Wikimedia policy: identify yourself with real contact info
 
     @field_validator("DEV_AUTH_SECRET", mode="before")
     @classmethod
