@@ -53,6 +53,7 @@ def make_dev_token(user_id: str, email: str, full_name: str = "", ttl: int = 60 
     return jwt.encode(payload, s.DEV_AUTH_SECRET, algorithm="HS256")
 
 
+
 def get_current_user(
     request: Request,
     creds: HTTPAuthorizationCredentials = Depends(bearer),
@@ -60,29 +61,69 @@ def get_current_user(
 ) -> Profile:
     if not creds:
         raise HTTPException(401, "Not authenticated")
+
     claims = decode_token(creds.credentials)
-    uid, email = claims.get("sub"), (claims.get("email") or "").lower()
+    uid = claims.get("sub")
+    email = (claims.get("email") or "").strip().lower()
+
     if not uid or not email:
         raise HTTPException(401, "Token is missing subject or email")
+
     s = get_settings()
-    user = db.get(Profile, uid)
     meta = claims.get("user_metadata") or {}
+
+    # First find profile using Supabase user ID.
+    user = db.get(Profile, uid)
+
+    # If ID doesn't match, check whether this email already has a profile.
     if not user:
-        user = Profile(id=uid, email=email, full_name=meta.get("full_name", "") or "",
-                       organisation=meta.get("organisation", "") or "",
-                       role="admin" if email in s.admin_emails else "user", is_active=True)
+        user = (
+            db.query(Profile)
+            .filter(Profile.email == email)
+            .first()
+        )
+
+    if not user:
+        user = Profile(
+            id=uid,
+            email=email,
+            full_name=meta.get("full_name", "") or "",
+            organisation=meta.get("organisation", "") or "",
+            role="admin" if email in s.admin_emails else "user",
+            is_active=True,
+        )
         db.add(user)
-    elif email in s.admin_emails and user.role != "admin":
-        user.role = "admin"
+    else:
+        # Preserve existing profile ID and role.
+        # Only promote to admin when explicitly configured.
+        if email in s.admin_emails and user.role != "admin":
+            user.role = "admin"
+
+        # Update email only if needed.
+        if user.email != email:
+            user.email = email
+
     if not user.is_active:
         raise HTTPException(403, "This account has been deactivated")
+
     now = datetime.now(timezone.utc)
-    if not user.last_login_at or (now - user.last_login_at.replace(tzinfo=timezone.utc)).total_seconds() > 600:
+
+    if (
+        not user.last_login_at
+        or (now - user.last_login_at.replace(tzinfo=timezone.utc)).total_seconds() > 600
+    ):
         user.last_login_at = now
-    if db.new or db.dirty:   # skip the COMMIT round trip on the (vast majority of) requests where nothing changed
-        db.commit()
+
+    if db.new or db.dirty:
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+
     request.state.user = user
     return user
+
 
 
 def require_admin(user: Profile = Depends(get_current_user)) -> Profile:
